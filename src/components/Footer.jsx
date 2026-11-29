@@ -14,7 +14,7 @@ export default function Footer() {
       <div className="mx-auto max-w-[1600px] px-[var(--page-gutter)]">
         <div className="flex flex-col gap-10 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-sm">
-            <a href="#home" aria-label="VISUARK home" className="inline-flex min-h-11 items-center">
+            <a href="#home" aria-label="VISUARK home" className="inline-flex min-h-11 items-center gap-3">
               <img
                 src={assetPath(portfolio.site.logo)}
                 alt="VISUARK"
@@ -22,6 +22,8 @@ export default function Footer() {
                 height="422"
                 className="logo-on-dark h-9 w-auto object-contain"
               />
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/35" aria-hidden="true">×</span>
+              <span className="text-xs font-medium tracking-[0.08em] text-white/70">@chamkeela_traveller</span>
             </a>
             <p className="mt-5 text-sm leading-relaxed text-white/50">
               A digital creative agency focused on visual storytelling, content production and creative experiences.

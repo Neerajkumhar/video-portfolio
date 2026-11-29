@@ -41,14 +41,16 @@ export default function Navbar() {
       }`}
     >
       <nav className="mx-auto flex h-[76px] max-w-[1600px] items-center justify-between px-[var(--page-gutter)]" aria-label="Main navigation">
-        <a href="#home" className="flex min-h-11 shrink-0 items-center" aria-label="VISUARK home">
+        <a href="#home" className="flex min-h-11 shrink-0 items-center gap-2 sm:gap-3" aria-label="VISUARK home">
           <img
             src={assetPath(portfolio.site.logo)}
             alt="VISUARK"
             width="1163"
             height="422"
-            className="logo-on-dark h-9 w-auto object-contain sm:h-10"
+            className="logo-on-dark h-8 w-auto object-contain sm:h-10"
           />
+          <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-white/35 sm:text-[11px]" aria-hidden="true">×</span>
+          <span className="text-[10px] font-medium tracking-[0.08em] text-white/70 sm:text-xs">@chamkeela_traveller</span>
         </a>
 
         <ul className="hidden items-center gap-8 lg:flex">
