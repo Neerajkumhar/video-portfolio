@@ -43,9 +43,8 @@ export default function App() {
     }
   }, [reducedMotion])
 
-  const openVideo = useCallback((video, list = portfolio.videos) => {
-    const index = Math.max(0, list.findIndex((item) => item.id === video.id))
-    setModal({ list, index })
+  const openVideo = useCallback((video) => {
+    setModal({ video })
   }, [])
 
   const openShowreel = useCallback(() => {
@@ -54,9 +53,6 @@ export default function App() {
   }, [openVideo])
 
   const closeModal = useCallback(() => setModal(null), [])
-  const navigateModal = useCallback((index) => {
-    setModal((current) => (current ? { ...current, index } : current))
-  }, [])
 
   return (
     <>
@@ -67,15 +63,7 @@ export default function App() {
       </main>
       <Footer />
       <AnimatePresence>
-        {modal && (
-          <VideoModal
-            key="video-modal"
-            videos={modal.list}
-            index={modal.index}
-            onClose={closeModal}
-            onNavigate={navigateModal}
-          />
-        )}
+        {modal && <VideoModal key="video-modal" video={modal.video} onClose={closeModal} />}
       </AnimatePresence>
     </>
   )

@@ -102,12 +102,8 @@ export default function VideoCard({
       </span>
 
       {showMeta && (
-        <span className="pointer-events-none absolute inset-x-3 bottom-3 block rounded-2xl bg-white/72 p-4 backdrop-blur-md">
+        <span className="pointer-events-none absolute inset-x-3 bottom-3 block rounded-2xl bg-white/72 px-4 py-3 backdrop-blur-md">
           <span className="block text-[11px] font-medium text-brand">{video.categoryLabel}</span>
-          <span className="mt-1 block truncate text-sm font-semibold tracking-[-0.01em] text-ink">
-            {video.title}
-          </span>
-          <span className="mt-1 block text-xs text-ink/55">{formatDuration(video.duration)}</span>
         </span>
       )}
     </button>
