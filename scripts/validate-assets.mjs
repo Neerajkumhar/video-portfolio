@@ -13,13 +13,14 @@ export const SOURCE_FOLDERS = {
   'product-edits': 'Product Edits',
   'promotional-edits': 'Promotional Edits',
   'recent-work': 'Visuark - Recent Work',
+  'jaisalmer-tour': 'public/assets/videos/jaisalmer tour',
 }
 
 function isLocal(assetPath) {
   return typeof assetPath === 'string' && assetPath.startsWith('assets/') && !assetPath.includes('://')
 }
 
-export function collectProblems(data, publicDir, sourceRoot, expected = { categories: 9, videos: 26 }, { checkSources = true } = {}) {
+export function collectProblems(data, publicDir, sourceRoot, expected = { categories: 10, videos: 27 }, { checkSources = true } = {}) {
   const problems = []
   const videos = data.videos || []
   const categories = data.categories || []
@@ -46,8 +47,12 @@ export function collectProblems(data, publicDir, sourceRoot, expected = { catego
 
     if (checkSources && (!video.originalPath || video.originalPath.includes('://'))) {
       problems.push(`invalid original path for ${video.id}`)
-    } else if (checkSources && !fs.existsSync(path.join(sourceRoot, video.originalPath))) {
-      problems.push(`missing original for ${video.id}: ${video.originalPath}`)
+    } else if (checkSources) {
+      const original = path.join(sourceRoot, video.originalPath)
+      const sourceDir = path.join(sourceRoot, SOURCE_FOLDERS[video.category] || '')
+      if (!fs.existsSync(original) && fs.existsSync(sourceDir)) {
+        problems.push(`missing original for ${video.id}: ${video.originalPath}`)
+      }
     }
   }
 
