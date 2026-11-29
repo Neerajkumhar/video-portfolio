@@ -41,16 +41,16 @@ export default function Navbar() {
           }`}
           aria-label="Main navigation"
         >
-          <a href="#home" className="flex min-h-11 min-w-0 items-center gap-1.5 sm:gap-2" aria-label="VISUARK home">
+          <a href="#home" className="flex min-h-11 min-w-0 items-center gap-1.5 sm:gap-2.5" aria-label="VISUARK home">
             <img
               src={assetPath(portfolio.site.logo)}
               alt="VISUARK"
               width="1163"
               height="422"
-              className="h-6 w-auto shrink-0 object-contain sm:h-7"
+              className="h-6 w-auto shrink-0 object-contain sm:h-8"
             />
-            <span className="text-[11px] text-black/30" aria-hidden="true">×</span>
-            <span className="truncate text-[11px] font-medium text-ink/70 sm:text-xs">@chamkeela_traveller</span>
+            <span className="shrink-0 text-xs font-medium text-black/30 sm:text-sm" aria-hidden="true">×</span>
+            <span className="truncate text-[13px] font-semibold tracking-[-0.01em] text-ink sm:text-base">@chamkeela_traveller</span>
           </a>
 
           <ul className="hidden items-center gap-1 md:flex">
