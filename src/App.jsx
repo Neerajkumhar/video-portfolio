@@ -43,8 +43,8 @@ export default function App() {
     }
   }, [reducedMotion])
 
-  const openVideo = useCallback((video) => {
-    setModal({ video })
+  const openVideo = useCallback((video, startTime = 0) => {
+    setModal({ video, startTime })
   }, [])
 
   const openShowreel = useCallback(() => {
@@ -63,7 +63,7 @@ export default function App() {
       </main>
       <Footer />
       <AnimatePresence>
-        {modal && <VideoModal key="video-modal" video={modal.video} onClose={closeModal} />}
+        {modal && <VideoModal key="video-modal" video={modal.video} startTime={modal.startTime} onClose={closeModal} />}
       </AnimatePresence>
     </>
   )

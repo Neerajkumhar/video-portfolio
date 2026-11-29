@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { assetPath } from '../lib/assets.js'
 
-export default function VideoModal({ video, onClose }) {
+export default function VideoModal({ video, startTime = 0, onClose }) {
   const videoRef = useRef(null)
   const closeRef = useRef(null)
   const dialogRef = useRef(null)
@@ -24,14 +24,37 @@ export default function VideoModal({ video, onClose }) {
     const el = videoRef.current
     if (!el || !video) return
     setFailed(false)
-    el.currentTime = 0
+    el.defaultMuted = false
     el.muted = false
     el.volume = 1
-    const attempt = el.play()
-    if (attempt && typeof attempt.catch === 'function') {
-      attempt.catch(() => {})
+
+    const tryPlay = async () => {
+      try {
+        el.currentTime = Math.max(0, startTime || 0)
+      } catch {
+        // ignore seek errors before metadata
+      }
+      try {
+        el.muted = false
+        el.volume = 1
+        await el.play()
+      } catch {
+        try {
+          el.muted = true
+          await el.play()
+        } catch {
+          // If playback still fails, keep poster visible; user can tap.
+        }
+      }
     }
-  }, [video?.id])
+
+    if (el.readyState >= 2) tryPlay()
+    else el.addEventListener('loadeddata', tryPlay, { once: true })
+
+    return () => {
+      el.removeEventListener('loadeddata', tryPlay)
+    }
+  }, [video?.id, startTime])
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -55,6 +78,20 @@ export default function VideoModal({ video, onClose }) {
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [onClose])
+
+  const handleVideoTap = () => {
+    const el = videoRef.current
+    if (!el) return
+    if (el.paused) {
+      el.play().catch(() => {})
+      return
+    }
+    if (el.muted) {
+      el.muted = false
+      el.volume = 1
+      el.play().catch(() => {})
+    }
+  }
 
   if (!video) return null
 
@@ -96,6 +133,7 @@ export default function VideoModal({ video, onClose }) {
               controls={false}
               disablePictureInPicture
               onError={() => setFailed(true)}
+              onClick={handleVideoTap}
             >
               <source src={assetPath(video.src)} type="video/mp4" />
             </video>

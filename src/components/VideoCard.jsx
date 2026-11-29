@@ -58,7 +58,7 @@ export default function VideoCard({
     <button
       ref={containerRef}
       type="button"
-      onClick={() => onOpen?.(video)}
+      onClick={() => onOpen?.(video, videoRef.current?.currentTime || 0)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}

@@ -35,7 +35,7 @@ function ReelMarqueeRow({ videos, onOpen, direction = 'left', duration = 56 }) {
             >
               <VideoCard
                 video={video}
-                onOpen={duplicate ? undefined : (item) => onOpen(item)}
+                onOpen={duplicate ? undefined : (item, startTime) => onOpen(item, startTime)}
                 className={duplicate ? 'pointer-events-none' : ''}
                 showMeta
               />
