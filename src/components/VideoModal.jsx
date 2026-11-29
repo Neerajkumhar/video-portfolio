@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { assetPath, formatDuration } from '../lib/assets.js'
 
-const CONTROL_CLASS = 'flex h-11 w-11 shrink-0 items-center justify-center border border-white/20 text-white transition-colors hover:border-brand hover:bg-brand/10 focus-visible:border-brand'
+const CONTROL_CLASS = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/70 transition hover:bg-black/[0.05] hover:text-ink focus-visible:bg-black/[0.05]'
 
 export default function VideoModal({ videos, index, onClose, onNavigate }) {
   const current = videos[index]
@@ -194,7 +194,7 @@ export default function VideoModal({ videos, index, onClose, onNavigate }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[120] flex h-[100dvh] flex-col bg-black px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] sm:px-8 sm:py-6 sm:pb-6 sm:pt-6"
+      className="fixed inset-0 z-[120] flex h-[100dvh] items-center justify-center bg-[#f5f5f7]/55 p-3 backdrop-blur-2xl sm:p-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -209,40 +209,28 @@ export default function VideoModal({ videos, index, onClose, onNavigate }) {
         role="dialog"
         aria-modal="true"
         aria-label={`Now playing: ${current.title}`}
-        className="mx-auto flex h-full w-full min-h-0 max-w-[1200px] flex-col bg-black"
-        initial={{ opacity: 0, scale: 0.985, y: 12 }}
+        className="glass relative flex h-full max-h-[min(92dvh,900px)] w-full max-w-[min(92vw,460px)] flex-col overflow-hidden rounded-[2.25rem] border border-white/70 shadow-glass"
+        initial={{ opacity: 0, scale: 0.98, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.985, y: 12 }}
-        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        exit={{ opacity: 0, scale: 0.98, y: 10 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 pb-3 sm:gap-4 sm:pb-4">
-          <div className="min-w-0">
-            <p className="truncate text-[10px] uppercase tracking-cinematic text-brand [@media(max-height:520px)]:hidden">
-              {current.categoryLabel} — {formatDuration(current.duration)}
-            </p>
-            <h2 className="mt-1 truncate font-display text-base font-semibold uppercase tracking-wide text-white sm:text-2xl">
-              {current.title}
-            </h2>
-            <p className="mt-1 hidden truncate text-[11px] text-white/40 [@media(max-height:520px)]:hidden sm:block">{current.originalName}</p>
+        <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-4 sm:px-5">
+          <div className="min-w-0 rounded-full bg-white/55 px-3 py-1.5 backdrop-blur-md">
+            <p className="truncate text-[11px] font-medium text-ink/70">{current.categoryLabel}</p>
           </div>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close video player"
-            className={CONTROL_CLASS}
-          >
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close video player" className={`${CONTROL_CLASS} bg-white/55 backdrop-blur-md`}>
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div ref={frameRef} className="relative min-h-0 flex-1 overflow-hidden bg-black">
+        <div ref={frameRef} className="relative min-h-0 flex-1 bg-[#111]/[0.04]">
           {failed ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-              <p className="font-display text-xl uppercase tracking-wide">This video could not be loaded</p>
+              <p className="text-base font-semibold text-ink">Video unavailable</p>
               <p className="text-sm text-muted">{current.originalName}</p>
-              <button type="button" onClick={() => navigate(1)} className="mt-2 inline-flex min-h-11 items-center border border-brand px-5 text-xs uppercase tracking-cinematic text-brand">
-                Next video
+              <button type="button" onClick={() => navigate(1)} className="mt-1 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm text-white">
+                Next
               </button>
             </div>
           ) : (
@@ -261,7 +249,11 @@ export default function VideoModal({ videos, index, onClose, onNavigate }) {
           )}
         </div>
 
-        <div className="shrink-0 border-t border-white/10 pt-3 [@media(max-height:520px)]:pt-2 sm:pt-4">
+        <div className="shrink-0 px-4 pb-4 pt-3 sm:px-5 sm:pb-5">
+          <div className="mb-2 flex items-center justify-between gap-3 text-[11px] text-muted">
+            <span className="truncate">{current.title}</span>
+            <span className="shrink-0 tabular-nums">{formatDuration(currentTime)} / {formatDuration(duration)}</span>
+          </div>
           <input
             type="range"
             min="0"
@@ -273,47 +265,32 @@ export default function VideoModal({ videos, index, onClose, onNavigate }) {
             className="range-touch -my-5 block w-full cursor-pointer"
             style={{ '--range-progress': `${progress}%` }}
           />
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 [@media(max-height:520px)]:mt-2">
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'} className={CONTROL_CLASS}>
-                {playing ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} className={CONTROL_CLASS}>
+                {muted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
               </button>
               <button type="button" onClick={replay} aria-label="Replay video" className={CONTROL_CLASS}>
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
-              <button type="button" onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} className={CONTROL_CLASS}>
-                {muted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
-              </button>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={muted ? 0 : volume}
-                onChange={changeVolume}
-                aria-label="Volume"
-                className="hidden h-1 w-20 cursor-pointer appearance-none bg-white/20 accent-brand sm:block"
-              />
-              <span className="ml-2 text-xs tabular-nums text-white/60">
-                {formatDuration(currentTime)} / {formatDuration(duration)}
-              </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 rounded-full bg-white/55 p-1 backdrop-blur-md">
               <button type="button" onClick={() => navigate(-1)} aria-label="Previous video" className={CONTROL_CLASS}>
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button type="button" onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'} className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white transition hover:bg-black/80">
+                {playing ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="ml-0.5 h-4 w-4" aria-hidden="true" />}
               </button>
               <button type="button" onClick={() => navigate(1)} aria-label="Next video" className={CONTROL_CLASS}>
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
-              <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} className={CONTROL_CLASS}>
-                <Maximize2 className="h-4 w-4" aria-hidden="true" />
-              </button>
             </div>
+
+            <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} className={CONTROL_CLASS}>
+              <Maximize2 className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
-          <p className="mt-3 hidden text-[10px] uppercase tracking-cinematic text-white/30 [@media(max-height:520px)]:hidden md:block">
-            Esc close · Arrow keys navigate · Space play/pause
-          </p>
         </div>
       </motion.div>
     </motion.div>

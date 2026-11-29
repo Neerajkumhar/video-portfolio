@@ -1,48 +1,87 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { motion } from 'framer-motion'
 import portfolio from '../data/portfolio.js'
 import { formatCount } from '../lib/assets.js'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.js'
+import { useHorizontalDrag } from '../hooks/useHorizontalDrag.js'
 import VideoCard from './VideoCard.jsx'
 
-const FILTERS = [{ id: 'all', name: 'All Work' }, ...portfolio.categories.map(({ id, name }) => ({ id, name }))]
+const FILTERS = [{ id: 'all', name: 'All' }, ...portfolio.categories.map(({ id, name }) => ({ id, name }))]
+
+function ReelMarqueeRow({ videos, onOpen, direction = 'left', duration = 56 }) {
+  const rowRef = useRef(null)
+  const { isDragging, dragHandlers } = useHorizontalDrag(rowRef)
+  const items = videos.length ? [...videos, ...videos] : []
+
+  return (
+    <div
+      ref={rowRef}
+      {...dragHandlers}
+      className={`reel-marquee overflow-x-auto scrollbar-hide select-none py-2 ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+      aria-label="Scrolling reel gallery"
+    >
+      <div
+        className={`reel-track gap-4 sm:gap-5 ${direction === 'right' ? 'reel-track-right' : 'reel-track-left'}`}
+        style={{ '--reel-duration': `${duration}s` }}
+      >
+        {items.map((video, index) => {
+          const duplicate = index >= videos.length
+          return (
+            <div
+              key={`${video.id}-${index}`}
+              className="reel-float w-[220px] shrink-0 xs:w-[250px] sm:w-[280px] lg:w-[320px]"
+              style={{ '--float-duration': `${6 + (index % 5)}s`, '--float-delay': `${(index % 7) * -0.7}s` }}
+              aria-hidden={duplicate ? 'true' : undefined}
+            >
+              <VideoCard
+                video={video}
+                onOpen={duplicate ? undefined : (item) => onOpen(item, videos)}
+                className={duplicate ? 'pointer-events-none' : ''}
+                showMeta
+              />
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 export default function VideoGallery({ activeCategory, onChangeCategory, onOpen }) {
   const reducedMotion = usePrefersReducedMotion()
   const videos = useMemo(
-    () => activeCategory === 'all'
-      ? portfolio.videos
-      : portfolio.videos.filter((video) => video.category === activeCategory),
+    () => (activeCategory === 'all' ? portfolio.videos : portfolio.videos.filter((video) => video.category === activeCategory)),
     [activeCategory],
   )
-  const label = FILTERS.find((filter) => filter.id === activeCategory)?.name || 'All Work'
+
+  const rows = useMemo(() => {
+    if (videos.length <= 4) return [videos]
+    const mid = Math.ceil(videos.length / 2)
+    return [videos.slice(0, mid), videos.slice(mid)]
+  }, [videos])
 
   return (
-    <section id="work" className="scroll-mt-24 border-t border-white/10 bg-[#0b0d10] py-24 sm:py-32">
-      <div className="mx-auto max-w-[1600px] px-[var(--page-gutter)]">
+    <section id="work" className="scroll-mt-24 bg-canvas py-20 sm:py-28">
+      <div className="mx-auto max-w-[1400px] px-[var(--page-gutter)]">
         <motion.div
-          initial={reducedMotion ? undefined : { opacity: 0, y: 24 }}
+          initial={reducedMotion ? undefined : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: reducedMotion ? 0 : 0.7 }}
-          className="flex flex-wrap items-end justify-between gap-6"
+          className="max-w-2xl"
         >
-          <div>
-            <p className="text-[10px] uppercase tracking-cinematic text-brand">04 / Our Work</p>
-            <h2 className="mt-3 font-display text-[clamp(2rem,5vw,4.5rem)] font-black uppercase leading-[0.95] tracking-[-0.04em]">
-              Every edit, on record.
-            </h2>
-          </div>
-          <p className="text-[10px] uppercase tracking-cinematic text-white/45">
-            Showing {formatCount(videos.length)} / {formatCount(portfolio.videos.length)} films
+          <p className="text-sm font-medium text-brand">Work</p>
+          <h2 className="mt-3 font-display text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-ink">
+            Reels in motion.
+          </h2>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
+            A flowing 9:16 reel gallery — drifting like leaves, ready to play on tap.
           </p>
         </motion.div>
 
-        <div className="mt-10 flex gap-2 overflow-x-auto border-y border-white/10 py-4 scrollbar-hide" role="group" aria-label="Filter videos by category">
+        <div className="mt-10 flex gap-2 overflow-x-auto pb-1 scrollbar-hide" role="group" aria-label="Filter videos by category">
           {FILTERS.map((filter) => {
-            const count = filter.id === 'all'
-              ? portfolio.videos.length
-              : portfolio.categories.find((category) => category.id === filter.id)?.count || 0
+            const count = filter.id === 'all' ? portfolio.videos.length : portfolio.categories.find((c) => c.id === filter.id)?.count || 0
             const active = activeCategory === filter.id
             return (
               <button
@@ -50,51 +89,39 @@ export default function VideoGallery({ activeCategory, onChangeCategory, onOpen 
                 type="button"
                 onClick={() => onChangeCategory(filter.id)}
                 aria-pressed={active}
-                className={`inline-flex min-h-11 shrink-0 items-center border px-4 py-2.5 text-[10px] font-medium uppercase tracking-[0.16em] transition-colors duration-300 ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-all duration-300 ${
                   active
-                    ? 'border-brand bg-brand text-ink'
-                    : 'border-white/15 text-white/60 hover:border-white/40 hover:text-white'
+                    ? 'bg-ink text-white shadow-soft'
+                    : 'glass border border-black/[0.06] text-ink/70 hover:text-ink'
                 }`}
               >
-                {filter.name}
-                <span className={`ml-2 tabular-nums ${active ? 'text-ink/60' : 'text-white/30'}`}>
-                  {formatCount(count)}
-                </span>
+                <span>{filter.name}</span>
+                <span className={`text-xs tabular-nums ${active ? 'text-white/60' : 'text-ink/40'}`}>{formatCount(count)}</span>
               </button>
             )
           })}
         </div>
+      </div>
 
-        <div className="mt-8 flex items-baseline justify-between gap-4">
-          <h3 className="font-display text-lg font-semibold uppercase tracking-wide text-white">{label}</h3>
-          <span className="hidden text-[10px] uppercase tracking-cinematic text-white/35 sm:inline">
-            Hover to preview · Click to play
-          </span>
-          <span className="text-[10px] uppercase tracking-cinematic text-white/35 sm:hidden">
-            Tap to preview · Tap to play
-          </span>
-        </div>
-
+      <div className="mt-10 space-y-5 sm:space-y-6">
         {videos.length ? (
-          <div className="mt-6 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-            {videos.map((video, index) => (
-              <motion.div
-                key={video.id}
-                initial={reducedMotion ? undefined : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : Math.min(index, 8) * 0.03 }}
-              >
-                <VideoCard video={video} onOpen={(item) => onOpen(item, videos)} />
-              </motion.div>
-            ))}
-          </div>
+          rows.map((row, index) => (
+            <ReelMarqueeRow
+              key={`${activeCategory}-${index}-${row[0]?.id || 'row'}`}
+              videos={row}
+              onOpen={onOpen}
+              direction={index % 2 ? 'right' : 'left'}
+              duration={index % 2 ? 64 : 56}
+            />
+          ))
         ) : (
-          <div role="status" className="mt-6 border border-white/10 bg-surface px-6 py-16 text-center">
-            <p className="font-display text-lg uppercase tracking-wide">No videos in this category</p>
-            <button type="button" onClick={() => onChangeCategory('all')} className="mt-4 inline-flex min-h-11 items-center text-xs uppercase tracking-cinematic text-brand">
-              View all work
-            </button>
+          <div className="mx-auto max-w-[1400px] px-[var(--page-gutter)]">
+            <div role="status" className="rounded-3xl glass border border-black/[0.06] px-6 py-16 text-center shadow-soft">
+              <p className="text-base font-medium text-ink">No videos in this category</p>
+              <button type="button" onClick={() => onChangeCategory('all')} className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-brand">
+                View all work
+              </button>
+            </div>
           </div>
         )}
       </div>

@@ -8,10 +8,10 @@ import { assetPath, formatCount, formatDuration } from '../lib/assets.js'
 const VARIANT_CLASSES = {
   gallery: 'aspect-[9/16]',
   marquee: 'aspect-[9/16]',
-  marqueeWide: 'aspect-video',
-  category: 'aspect-square',
-  featured: 'aspect-[4/5]',
-  featuredWide: 'aspect-video',
+  marqueeWide: 'aspect-[9/16]',
+  category: 'aspect-[9/16]',
+  featured: 'aspect-[9/16]',
+  featuredWide: 'aspect-[9/16]',
 }
 
 export default function VideoCard({
@@ -64,18 +64,18 @@ export default function VideoCard({
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
       aria-label={`Open ${video.title} from ${video.categoryLabel}`}
-      className={`group relative block w-full overflow-hidden border border-white/10 bg-surface text-left transition-colors duration-300 hover:border-brand/60 focus-visible:border-brand ${aspect} ${className}`}
+      className={`group relative block w-full overflow-hidden rounded-[1.75rem] bg-[#e8e8ed] text-left shadow-soft ring-1 ring-black/[0.05] transition duration-500 hover:-translate-y-1 hover:shadow-glass focus-visible:ring-brand ${aspect} ${className}`}
     >
       {failed ? (
-        <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface px-4 text-center">
+        <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#f0f0f3] px-4 text-center">
           <VideoOff className="h-6 w-6 text-muted" aria-hidden="true" />
-          <span className="text-[11px] uppercase tracking-cinematic text-muted">Preview unavailable</span>
-          <span className="line-clamp-2 text-xs text-white/70">{video.title}</span>
+          <span className="text-xs font-medium text-muted">Preview unavailable</span>
+          <span className="line-clamp-2 text-xs text-ink/60">{video.title}</span>
         </span>
       ) : (
         <video
           ref={videoRef}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           poster={assetPath(video.poster)}
           preload={isVisible ? 'metadata' : 'none'}
           muted
@@ -88,28 +88,26 @@ export default function VideoCard({
         </video>
       )}
 
-      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-90" />
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-black/0 to-black/0 opacity-90" />
 
       <span className="pointer-events-none absolute left-4 top-4 flex items-center gap-2">
-        <span className="bg-black/55 px-2 py-1 text-[10px] font-medium uppercase tracking-cinematic text-white/80">
+        <span className="rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-medium text-ink backdrop-blur-md">
           {formatCount(video.index)}
         </span>
-        {autoPlayPreview && (
-          <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-        )}
+        {autoPlayPreview && <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />}
       </span>
 
-      <span className="pointer-events-none absolute right-4 top-4 flex h-10 w-10 items-center justify-center border border-white/40 bg-black/35 text-white opacity-100 transition-opacity duration-300 group-focus-visible:opacity-100 sm:h-9 sm:w-9 sm:opacity-0 sm:group-hover:opacity-100">
+      <span className="pointer-events-none absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/75 text-ink opacity-100 backdrop-blur-md transition duration-300 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
         <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
       </span>
 
       {showMeta && (
-        <span className="pointer-events-none absolute inset-x-4 bottom-4 block">
-          <span className="block text-[10px] uppercase tracking-cinematic text-brand">{video.categoryLabel}</span>
-          <span className="mt-1 block truncate font-display text-sm font-semibold uppercase tracking-wide text-white">
+        <span className="pointer-events-none absolute inset-x-3 bottom-3 block rounded-2xl bg-white/72 p-4 backdrop-blur-md">
+          <span className="block text-[11px] font-medium text-brand">{video.categoryLabel}</span>
+          <span className="mt-1 block truncate text-sm font-semibold tracking-[-0.01em] text-ink">
             {video.title}
           </span>
-          <span className="mt-1 block text-[11px] text-white/55">{formatDuration(video.duration)}</span>
+          <span className="mt-1 block text-xs text-ink/55">{formatDuration(video.duration)}</span>
         </span>
       )}
     </button>

@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import portfolio from '../data/portfolio.js'
 import { assetPath } from '../lib/assets.js'
 import MagneticButton from './MagneticButton.jsx'
 
 const LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'Categories', href: '#categories' },
-  { label: 'Our Work', href: '#work' },
-  { label: 'About', href: '#about' },
+  { label: 'Work', href: '#work' },
+  { label: 'Studio', href: '#studio' },
 ]
 
 export default function Navbar() {
@@ -17,7 +15,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28)
+    const onScroll = () => setScrolled(window.scrollY > 16)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -33,91 +31,85 @@ export default function Navbar() {
   }, [menuOpen])
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-[80] pt-[env(safe-area-inset-top)] transition-all duration-500 ${
-        scrolled || menuOpen
-          ? 'border-b border-white/10 bg-ink/90 shadow-[0_18px_50px_rgba(0,0,0,0.35)] backdrop-blur-md'
-          : 'bg-transparent'
-      }`}
-    >
-      <nav className="mx-auto flex h-[76px] max-w-[1600px] items-center justify-between px-[var(--page-gutter)]" aria-label="Main navigation">
-        <a href="#home" className="flex min-h-11 shrink-0 items-center gap-2 sm:gap-3" aria-label="VISUARK home">
-          <img
-            src={assetPath(portfolio.site.logo)}
-            alt="VISUARK"
-            width="1163"
-            height="422"
-            className="logo-on-dark h-8 w-auto object-contain sm:h-10"
-          />
-          <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-white/35 sm:text-[11px]" aria-hidden="true">×</span>
-          <span className="text-[10px] font-medium tracking-[0.08em] text-white/70 sm:text-xs">@chamkeela_traveller</span>
-        </a>
-
-        <ul className="hidden items-center gap-8 lg:flex">
-          {LINKS.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="group relative flex min-h-11 min-w-11 items-center justify-center text-[11px] font-medium uppercase tracking-[0.18em] text-white/65 transition-colors hover:text-white"
-              >
-                {link.label}
-                <span className="absolute bottom-1 left-0 h-px w-0 bg-brand transition-all duration-300 group-hover:w-full" />
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <div className="hidden items-center gap-5 lg:flex">
-          <a
-            href="#contact"
-            className="inline-flex min-h-11 items-center text-[11px] font-medium uppercase tracking-[0.16em] text-white/65 transition-colors hover:text-brand"
-          >
-            Let&apos;s Work Together
-          </a>
-          <MagneticButton as="a" href="#contact" className="min-h-[42px] px-5">
-            Contact
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </MagneticButton>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          className="flex h-11 w-11 items-center justify-center border border-white/20 text-white lg:hidden"
+    <header className="fixed inset-x-0 top-0 z-[80] pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        <nav
+          className={`mt-3 flex h-14 items-center justify-between rounded-full px-4 transition-all duration-500 sm:px-5 ${
+            scrolled || menuOpen
+              ? 'glass border border-black/[0.06] shadow-glass'
+              : 'bg-transparent'
+          }`}
+          aria-label="Main navigation"
         >
-          {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
-        </button>
-      </nav>
+          <a href="#home" className="flex min-h-11 shrink-0 items-center gap-2" aria-label="VISUARK home">
+            <img
+              src={assetPath(portfolio.site.logo)}
+              alt="VISUARK"
+              width="1163"
+              height="422"
+              className="h-6 w-auto object-contain sm:h-7"
+            />
+            <span className="hidden text-[11px] text-black/30 sm:inline" aria-hidden="true">×</span>
+            <span className="hidden text-xs font-medium text-ink/70 sm:inline">@chamkeela_traveller</span>
+          </a>
+
+          <ul className="hidden items-center gap-1 md:flex">
+            {LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  className="inline-flex min-h-11 items-center rounded-full px-4 text-sm text-ink/65 transition-colors hover:text-ink"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+            <li className="ml-2">
+              <MagneticButton as="a" href="#contact" variant="primary" className="min-h-[38px] px-5 text-[13px]">
+                Contact
+              </MagneticButton>
+            </li>
+          </ul>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            className="flex h-11 w-11 items-center justify-center rounded-full text-ink md:hidden"
+          >
+            {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
+        </nav>
+      </div>
 
       <AnimatePresence>
         {menuOpen && (
           <motion.div
             id="mobile-menu"
-            className="border-t border-white/10 bg-ink/98 lg:hidden"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-4 mt-2 overflow-hidden rounded-3xl glass border border-black/[0.06] shadow-glass md:hidden"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
-            <ul className="flex flex-col px-[var(--page-gutter)] py-6">
-              {LINKS.map((link, index) => (
-                <li key={link.href} className="border-b border-white/10">
+            <ul className="flex flex-col p-4">
+              <li className="px-3 py-2 text-xs text-ink/45 sm:hidden">VISUARK × @chamkeela_traveller</li>
+              {LINKS.map((link) => (
+                <li key={link.href}>
                   <a
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between py-4 font-display text-lg uppercase tracking-wide text-white"
+                    className="flex min-h-11 items-center rounded-2xl px-3 text-base font-medium text-ink/80 transition-colors hover:bg-black/[0.04]"
                   >
-                    <span>{link.label}</span>
-                    <span className="text-[10px] text-brand">0{index + 1}</span>
+                    {link.label}
                   </a>
                 </li>
               ))}
-              <li className="pt-6">
+              <li className="pt-3">
                 <MagneticButton as="a" href="#contact" onClick={() => setMenuOpen(false)} className="w-full">
-                  Let&apos;s Work Together
+                  Contact
                 </MagneticButton>
               </li>
             </ul>

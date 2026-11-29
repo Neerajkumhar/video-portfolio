@@ -4,11 +4,11 @@
 
 :root {
   --color-brand: #299dd5;
-  --color-ink: #08090b;
-  --color-surface: #101216;
-  --color-white: #ffffff;
-  --color-muted: #a1a1aa;
-  --page-gutter: clamp(1.25rem, 4vw, 5rem);
+  --color-ink: #1d1d1f;
+  --color-canvas: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-muted: #6e6e73;
+  --page-gutter: clamp(1.25rem, 5vw, 6rem);
 }
 
 * {
@@ -17,7 +17,7 @@
 
 html {
   scroll-behavior: smooth;
-  background: var(--color-ink);
+  background: var(--color-canvas);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -26,10 +26,11 @@ body {
   margin: 0;
   min-width: 320px;
   overflow-x: clip;
-  background: var(--color-ink);
-  color: var(--color-white);
-  font-family: Inter, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: Inter, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button,
@@ -45,7 +46,7 @@ a:focus-visible {
 }
 
 ::selection {
-  background: var(--color-brand);
+  background: rgba(41, 157, 213, 0.18);
   color: var(--color-ink);
 }
 
@@ -58,8 +59,67 @@ a:focus-visible {
   display: none;
 }
 
-.logo-on-dark {
-  filter: invert(1) hue-rotate(180deg) brightness(1.12);
+@keyframes reel-drift-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes reel-drift-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes reel-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(0.6deg); }
+}
+
+.reel-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  padding: 0.5rem 1.25rem;
+}
+
+.reel-track-left {
+  animation: reel-drift-left var(--reel-duration, 60s) linear infinite;
+}
+
+.reel-track-right {
+  animation: reel-drift-right var(--reel-duration, 60s) linear infinite;
+}
+
+.reel-float {
+  animation: reel-float var(--float-duration, 7s) ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
+.reel-marquee:hover .reel-track,
+.reel-marquee:focus-within .reel-track,
+.reel-marquee:hover .reel-float,
+.reel-marquee:focus-within .reel-float {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-track-left,
+  .reel-track-right,
+  .reel-float {
+    animation: none;
+    transform: none;
+  }
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.glass-soft {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
 }
 
 .range-touch {
@@ -75,7 +135,7 @@ a:focus-visible {
   background: linear-gradient(
     to right,
     var(--color-brand) var(--range-progress, 0%),
-    rgba(255, 255, 255, 0.2) var(--range-progress, 0%)
+    rgba(29, 29, 31, 0.12) var(--range-progress, 0%)
   );
 }
 
@@ -93,7 +153,7 @@ a:focus-visible {
 .range-touch::-moz-range-track {
   height: 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(29, 29, 31, 0.12);
 }
 
 .range-touch::-moz-range-progress {
