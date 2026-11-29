@@ -7,15 +7,17 @@ function reconcile() {
   const shouldPlay = new Set(wanted.slice(0, MAX_ACTIVE_PREVIEWS).map(([id]) => id))
   const soundId = wanted.find(([, player]) => player.withSound && audioUnlocked)?.[0]
 
+  const modalPlaying = typeof document !== 'undefined' && Boolean(document.querySelector('[data-reel-modal-video]'))
+
   for (const [id, player] of players) {
     player.element.muted = id !== soundId
-    if (shouldPlay.has(id)) {
+    if (shouldPlay.has(id) && !modalPlaying) {
       const attempt = player.element.play()
       if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {})
     } else {
       player.element.pause()
     }
-    player.playing = shouldPlay.has(id)
+    player.playing = shouldPlay.has(id) && !modalPlaying
   }
 }
 

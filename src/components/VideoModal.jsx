@@ -29,11 +29,7 @@ export default function VideoModal({ video, onClose }) {
     el.volume = 1
     const attempt = el.play()
     if (attempt && typeof attempt.catch === 'function') {
-      attempt.catch(() => {
-        // Autoplay with sound can be blocked; try muted as fallback then keep playing.
-        el.muted = true
-        el.play().catch(() => {})
-      })
+      attempt.catch(() => {})
     }
   }, [video?.id])
 
@@ -91,6 +87,7 @@ export default function VideoModal({ video, onClose }) {
           ) : (
             <video
               ref={videoRef}
+              data-reel-modal-video
               className="h-full w-full object-cover"
               poster={assetPath(video.poster)}
               playsInline
