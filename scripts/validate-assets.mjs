@@ -20,7 +20,7 @@ function isLocal(assetPath) {
   return typeof assetPath === 'string' && assetPath.startsWith('assets/') && !assetPath.includes('://')
 }
 
-export function collectProblems(data, publicDir, sourceRoot, expected = { categories: 10, videos: 27 }, { checkSources = true } = {}) {
+export function collectProblems(data, publicDir, sourceRoot, expected = { categories: 10, videos: 28 }, { checkSources = true } = {}) {
   const problems = []
   const videos = data.videos || []
   const categories = data.categories || []
