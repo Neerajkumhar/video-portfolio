@@ -8,10 +8,11 @@ import MagneticButton from './MagneticButton.jsx'
 
 const heroVideo = portfolio.videos.find((video) => video.id === portfolio.hero.videoId) || portfolio.videos[0]
 
-export default function Hero({ onOpenShowreel }) {
+export default function Hero({ onOpenShowreel, onViewWork }) {
   const videoRef = useRef(null)
   const [videoFailed, setVideoFailed] = useState(false)
   const reducedMotion = usePrefersReducedMotion()
+  const isLandscape = heroVideo.width >= heroVideo.height
 
   const reveal = (delay = 0) => ({
     initial: reducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 },
@@ -41,7 +42,7 @@ export default function Hero({ onOpenShowreel }) {
             {portfolio.site.description}
           </motion.p>
           <motion.div {...reveal(0.24)} className="mt-9 flex flex-wrap items-center gap-3">
-            <MagneticButton as="a" href="#work">
+            <MagneticButton as="a" href="#work" onClick={onViewWork}>
               View Work
             </MagneticButton>
             <MagneticButton variant="outline" onClick={onOpenShowreel}>
@@ -53,10 +54,10 @@ export default function Hero({ onOpenShowreel }) {
 
         <motion.div
           {...reveal(0.2)}
-          className="mx-auto w-full max-w-[420px] lg:mx-0 lg:justify-self-end"
+          className={`mx-auto w-full ${isLandscape ? 'max-w-[760px]' : 'max-w-[420px]'} lg:mx-0 lg:justify-self-end`}
         >
           <div className="glass rounded-[2rem] border border-white/80 p-3 shadow-glass sm:p-4">
-            <div className="relative aspect-[9/16] overflow-hidden rounded-[1.5rem] bg-[#e8e8ed]">
+            <div className={`relative overflow-hidden rounded-[1.5rem] bg-[#e8e8ed] ${isLandscape ? 'aspect-video' : 'aspect-[9/16]'}`}>
               {!videoFailed ? (
                 <video
                   ref={videoRef}

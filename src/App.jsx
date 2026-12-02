@@ -48,17 +48,23 @@ export default function App() {
   }, [])
 
   const openShowreel = useCallback(() => {
-    const video = portfolio.videos.find((item) => item.id === portfolio.showreel.videoId)
+    const video = portfolio.videos.find((item) => item.id === portfolio.hero.videoId) || portfolio.videos.find((item) => item.id === portfolio.showreel.videoId)
     if (video) openVideo(video)
   }, [openVideo])
+
+  const openWork = useCallback((event) => {
+    event?.preventDefault?.()
+    setActiveCategory('jaisalmer-tour')
+    document.getElementById('work')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
+  }, [reducedMotion])
 
   const closeModal = useCallback(() => setModal(null), [])
 
   return (
     <>
-      <Navbar />
+      <Navbar onViewWork={openWork} />
       <main>
-        <Hero onOpenShowreel={openShowreel} />
+        <Hero onOpenShowreel={openShowreel} onViewWork={openWork} />
         <VideoGallery activeCategory={activeCategory} onChangeCategory={setActiveCategory} onOpen={openVideo} />
       </main>
       <Footer />

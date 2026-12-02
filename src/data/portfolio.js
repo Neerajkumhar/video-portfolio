@@ -121,7 +121,29 @@ export const portfolio = {
         "jaisalmer-tour-01",
         "jaisalmer-tour-02"
       ],
-      "coverId": "jaisalmer-tour-01"
+      "coverId": "jaisalmer-tour-01",
+      "photos": [
+        "assets/images/jaisalmer-tour/room-01.jpg",
+        "assets/images/jaisalmer-tour/room-02.jpg",
+        "assets/images/jaisalmer-tour/room-03.jpg",
+        "assets/images/jaisalmer-tour/room-04.jpg",
+        "assets/images/jaisalmer-tour/room-05.jpg",
+        "assets/images/jaisalmer-tour/room-06.jpg",
+        "assets/images/jaisalmer-tour/room-07.jpg",
+        "assets/images/jaisalmer-tour/room-08.jpg",
+        "assets/images/jaisalmer-tour/room-09.jpg",
+        "assets/images/jaisalmer-tour/room-10.jpg",
+        "assets/images/jaisalmer-tour/room-11.jpg",
+        "assets/images/jaisalmer-tour/room-12.jpg",
+        "assets/images/jaisalmer-tour/room-13.jpg",
+        "assets/images/jaisalmer-tour/room-14.jpg",
+        "assets/images/jaisalmer-tour/room-15.jpg",
+        "assets/images/jaisalmer-tour/room-16.jpg",
+        "assets/images/jaisalmer-tour/room-17.jpg",
+        "assets/images/jaisalmer-tour/room-18.jpg",
+        "assets/images/jaisalmer-tour/room-19.jpg",
+        "assets/images/jaisalmer-tour/room-20.jpg"
+      ]
     }
   ],
   "videos": [
@@ -595,19 +617,19 @@ export const portfolio = {
     },
     {
       "id": "jaisalmer-tour-01",
-      "title": "Jaisalmer Tour",
+      "title": "Jaisalmer Highlight",
       "category": "jaisalmer-tour",
       "categoryLabel": "Jaisalmer Tour",
       "index": 1,
-      "originalName": "IMG_0600.MOV",
-      "originalPath": "public/assets/videos/jaisalmer tour/IMG_0600.MOV",
+      "originalName": "IMG_2207.MOV",
+      "originalPath": "public/assets/videos/jaisalmer tour/IMG_2207.MOV",
       "src": "assets/videos/jaisalmer-tour/jaisalmer-tour-01.mp4",
       "previewSrc": "assets/videos/jaisalmer-tour/jaisalmer-tour-01-preview.mp4",
       "poster": "assets/videos/jaisalmer-tour/jaisalmer-tour-01-poster.jpg",
-      "duration": 30.44,
-      "width": 1080,
-      "height": 1920,
-      "orientation": "portrait",
+      "duration": 79.83,
+      "width": 1920,
+      "height": 1080,
+      "orientation": "landscape",
       "sourceCodec": "hevc",
       "deliveryCodec": "h264-transcoded"
     },
