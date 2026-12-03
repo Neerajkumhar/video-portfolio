@@ -6,11 +6,12 @@ import { assetPath } from '../lib/assets.js'
 import MagneticButton from './MagneticButton.jsx'
 
 const LINKS = [
+  { label: 'Jaisalmer', href: '#work', category: 'jaisalmer-tour' },
   { label: 'Work', href: '#work' },
   { label: 'Studio', href: '#studio' },
 ]
 
-export default function Navbar({ onViewWork }) {
+export default function Navbar({ onViewWork, onSelectCategory }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -58,7 +59,14 @@ export default function Navbar({ onViewWork }) {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  onClick={link.href === '#work' ? onViewWork : undefined}
+                  onClick={(event) => {
+                    if (link.category) {
+                      event.preventDefault()
+                      onSelectCategory?.(link.category)
+                      return
+                    }
+                    if (link.href === '#work') onViewWork?.(event)
+                  }}
                   className="inline-flex min-h-11 items-center rounded-full px-4 text-sm text-ink/65 transition-colors hover:text-ink"
                 >
                   {link.label}
@@ -102,6 +110,11 @@ export default function Navbar({ onViewWork }) {
                     href={link.href}
                     onClick={(event) => {
                       setMenuOpen(false)
+                      if (link.category) {
+                        event.preventDefault()
+                        onSelectCategory?.(link.category)
+                        return
+                      }
                       if (link.href === '#work') onViewWork?.(event)
                     }}
                     className="flex min-h-11 items-center rounded-2xl px-3 text-base font-medium text-ink/80 transition-colors hover:bg-black/[0.04]"

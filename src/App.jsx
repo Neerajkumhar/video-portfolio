@@ -58,11 +58,16 @@ export default function App() {
     document.getElementById('work')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
   }, [reducedMotion])
 
+  const openCategory = useCallback((categoryId) => {
+    setActiveCategory(categoryId)
+    document.getElementById('work')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
+  }, [reducedMotion])
+
   const closeModal = useCallback(() => setModal(null), [])
 
   return (
     <>
-      <Navbar onViewWork={openWork} />
+      <Navbar onViewWork={openWork} onSelectCategory={openCategory} />
       <main>
         <Hero onOpenShowreel={openShowreel} onViewWork={openWork} />
         <VideoGallery activeCategory={activeCategory} onChangeCategory={setActiveCategory} onOpen={openVideo} />
