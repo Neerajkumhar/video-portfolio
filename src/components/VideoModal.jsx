@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { X } from 'lucide-react'
+import { Play, X } from 'lucide-react'
 import { assetPath } from '../lib/assets.js'
 
 export default function VideoModal({ video, startTime = 0, onClose }) {
@@ -8,6 +8,7 @@ export default function VideoModal({ video, startTime = 0, onClose }) {
   const closeRef = useRef(null)
   const dialogRef = useRef(null)
   const [failed, setFailed] = useState(false)
+  const [playing, setPlaying] = useState(false)
 
   useEffect(() => {
     const previousFocus = document.activeElement
@@ -24,35 +25,25 @@ export default function VideoModal({ video, startTime = 0, onClose }) {
     const el = videoRef.current
     if (!el || !video) return
     setFailed(false)
+    setPlaying(false)
+    el.pause()
     el.defaultMuted = false
     el.muted = false
     el.volume = 1
 
-    const tryPlay = async () => {
+    const seek = () => {
       try {
         el.currentTime = Math.max(0, startTime || 0)
       } catch {
         // ignore seek errors before metadata
       }
-      try {
-        el.muted = false
-        el.volume = 1
-        await el.play()
-      } catch {
-        try {
-          el.muted = true
-          await el.play()
-        } catch {
-          // If playback still fails, keep poster visible; user can tap.
-        }
-      }
     }
 
-    if (el.readyState >= 2) tryPlay()
-    else el.addEventListener('loadeddata', tryPlay, { once: true })
+    if (el.readyState >= 1) seek()
+    else el.addEventListener('loadedmetadata', seek, { once: true })
 
     return () => {
-      el.removeEventListener('loadeddata', tryPlay)
+      el.removeEventListener('loadedmetadata', seek)
     }
   }, [video?.id, startTime])
 
@@ -79,18 +70,26 @@ export default function VideoModal({ video, startTime = 0, onClose }) {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  const handleVideoTap = () => {
+  const handleVideoTap = async () => {
     const el = videoRef.current
     if (!el) return
     if (el.paused) {
-      el.play().catch(() => {})
+      try {
+        el.muted = false
+        el.volume = 1
+        await el.play()
+      } catch {
+        // user can tap again if playback is blocked
+      }
       return
     }
     if (el.muted) {
       el.muted = false
       el.volume = 1
       el.play().catch(() => {})
+      return
     }
+    el.pause()
   }
 
   if (!video) return null
@@ -131,21 +130,37 @@ export default function VideoModal({ video, startTime = 0, onClose }) {
           {failed ? (
             <div className="flex h-full items-center justify-center px-6 text-center text-sm text-white/80">Video unavailable</div>
           ) : (
-            <video
-              ref={videoRef}
-              data-reel-modal-video
-              className={`h-full w-full ${isLandscape ? 'object-contain' : 'object-cover'}`}
-              poster={assetPath(video.poster)}
-              playsInline
-              autoPlay
-              preload="auto"
-              controls={false}
-              disablePictureInPicture
-              onError={() => setFailed(true)}
-              onClick={handleVideoTap}
-            >
-              <source src={assetPath(video.src)} type="video/mp4" />
-            </video>
+            <>
+              <video
+                ref={videoRef}
+                data-reel-modal-video
+                className={`h-full w-full ${isLandscape ? 'object-contain' : 'object-cover'}`}
+                poster={assetPath(video.poster)}
+                playsInline
+                preload="metadata"
+                controls={false}
+                disablePictureInPicture
+                onError={() => setFailed(true)}
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+                onEnded={() => setPlaying(false)}
+                onClick={handleVideoTap}
+              >
+                <source src={assetPath(video.src)} type="video/mp4" />
+              </video>
+              {!playing && (
+                <button
+                  type="button"
+                  onClick={handleVideoTap}
+                  aria-label="Play video"
+                  className="absolute inset-0 flex items-center justify-center bg-black/10 transition hover:bg-black/15"
+                >
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/80 text-ink backdrop-blur-md shadow-soft ring-1 ring-black/[0.06]">
+                    <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
+                  </span>
+                </button>
+              )}
+            </>
           )}
         </div>
 
