@@ -100,7 +100,7 @@ function main() {
   const directory = path.dirname(fileURLToPath(import.meta.url))
   const root = path.resolve(directory, '..')
   const hasSources = Object.values(SOURCE_FOLDERS).some((folder) => fs.existsSync(path.join(root, folder)))
-  const problems = collectProblems(manifest, path.join(root, 'public'), root, undefined, { checkSources: hasSources })
+  const problems = collectProblems(manifest, path.join(root, 'public'), root, { categories: 10, videos: manifest.videos.length }, { checkSources: hasSources })
 
   if (problems.length) {
     console.error(`VALIDATION FAILED (${problems.length} problems)`)

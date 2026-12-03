@@ -116,10 +116,11 @@ export const portfolio = {
       "id": "jaisalmer-tour",
       "name": "Jaisalmer Tour",
       "number": "10",
-      "count": 2,
+      "count": 3,
       "videoIds": [
         "jaisalmer-tour-01",
-        "jaisalmer-tour-02"
+        "jaisalmer-tour-02",
+        "jaisalmer-tour-03"
       ],
       "coverId": "jaisalmer-tour-01",
       "photos": [
@@ -645,6 +646,24 @@ export const portfolio = {
       "previewSrc": "assets/videos/jaisalmer-tour/jaisalmer-tour-02-preview.mp4",
       "poster": "assets/videos/jaisalmer-tour/jaisalmer-tour-02-poster.jpg",
       "duration": 45.95,
+      "width": 1080,
+      "height": 1920,
+      "orientation": "portrait",
+      "sourceCodec": "hevc",
+      "deliveryCodec": "h264-transcoded"
+    },
+    {
+      "id": "jaisalmer-tour-03",
+      "title": "Jaisalmer Tour",
+      "category": "jaisalmer-tour",
+      "categoryLabel": "Jaisalmer Tour",
+      "index": 3,
+      "originalName": "IMG_0600.MOV",
+      "originalPath": "public/assets/videos/jaisalmer tour/IMG_0600.MOV",
+      "src": "assets/videos/jaisalmer-tour/jaisalmer-tour-03.mp4",
+      "previewSrc": "assets/videos/jaisalmer-tour/jaisalmer-tour-03-preview.mp4",
+      "poster": "assets/videos/jaisalmer-tour/jaisalmer-tour-03-poster.jpg",
+      "duration": 30.44,
       "width": 1080,
       "height": 1920,
       "orientation": "portrait",
