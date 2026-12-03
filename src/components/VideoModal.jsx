@@ -95,6 +95,9 @@ export default function VideoModal({ video, startTime = 0, onClose }) {
 
   if (!video) return null
 
+  const isLandscape = (video.width || 0) >= (video.height || 1)
+  const aspectRatio = video.width && video.height ? `${video.width} / ${video.height}` : (isLandscape ? '16 / 9' : '9 / 16')
+
   return (
     <motion.div
       className="fixed inset-0 z-[120] flex h-[100dvh] items-center justify-center bg-black/20 p-4 backdrop-blur-xl sm:p-6"
@@ -112,20 +115,21 @@ export default function VideoModal({ video, startTime = 0, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label={`Playing ${video.title}`}
-        className="relative h-full max-h-[min(92dvh,900px)] w-auto max-w-[min(92vw,calc(min(92dvh,900px)*9/16))] aspect-[9/16]"
+        className={`relative w-auto max-h-[min(92dvh,900px)] ${isLandscape ? 'h-auto max-w-[min(92vw,1200px)]' : 'h-full max-w-[min(92vw,calc(min(92dvh,900px)*9/16))]'}`}
+        style={{ aspectRatio }}
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96 }}
         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="absolute inset-0 overflow-hidden rounded-[2rem] bg-[#e8e8ed] shadow-glass ring-1 ring-white/60">
+        <div className="absolute inset-0 overflow-hidden rounded-[2rem] bg-black shadow-glass ring-1 ring-white/60">
           {failed ? (
-            <div className="flex h-full items-center justify-center px-6 text-center text-sm text-ink/70">Video unavailable</div>
+            <div className="flex h-full items-center justify-center px-6 text-center text-sm text-white/80">Video unavailable</div>
           ) : (
             <video
               ref={videoRef}
               data-reel-modal-video
-              className="h-full w-full object-cover"
+              className={`h-full w-full ${isLandscape ? 'object-contain' : 'object-cover'}`}
               poster={assetPath(video.poster)}
               playsInline
               autoPlay
