@@ -11,7 +11,8 @@ const FILTERS = [{ id: 'all', name: 'All' }, ...portfolio.categories.map(({ id, 
 function ReelMarqueeRow({ videos, onOpen, direction = 'left', duration = 56 }) {
   const rowRef = useRef(null)
   const { isDragging, dragHandlers } = useHorizontalDrag(rowRef)
-  const items = videos.length ? [...videos, ...videos] : []
+  const shouldLoop = videos.length > 3
+  const items = shouldLoop ? [...videos, ...videos] : videos
 
   return (
     <div
@@ -21,16 +22,16 @@ function ReelMarqueeRow({ videos, onOpen, direction = 'left', duration = 56 }) {
       aria-label="Scrolling reel gallery"
     >
       <div
-        className={`reel-track gap-4 sm:gap-5 ${direction === 'right' ? 'reel-track-right' : 'reel-track-left'}`}
-        style={{ '--reel-duration': `${duration}s` }}
+        className={`reel-track gap-4 sm:gap-5 ${shouldLoop ? (direction === 'right' ? 'reel-track-right' : 'reel-track-left') : ''}`}
+        style={shouldLoop ? { '--reel-duration': `${duration}s` } : undefined}
       >
         {items.map((video, index) => {
-          const duplicate = index >= videos.length
+          const duplicate = shouldLoop && index >= videos.length
           return (
             <div
               key={`${video.id}-${index}`}
-              className="reel-float w-[220px] shrink-0 xs:w-[250px] sm:w-[280px] lg:w-[320px]"
-              style={{ '--float-duration': `${6 + (index % 5)}s`, '--float-delay': `${(index % 7) * -0.7}s` }}
+              className={`${shouldLoop ? 'reel-float' : ''} w-[220px] shrink-0 xs:w-[250px] sm:w-[280px] lg:w-[320px]`}
+              style={shouldLoop ? { '--float-duration': `${6 + (index % 5)}s`, '--float-delay': `${(index % 7) * -0.7}s` } : undefined}
               aria-hidden={duplicate ? 'true' : undefined}
             >
               <VideoCard
@@ -50,7 +51,8 @@ function ReelMarqueeRow({ videos, onOpen, direction = 'left', duration = 56 }) {
 function PhotoMarqueeRow({ photos, label, direction = 'left', duration = 52 }) {
   const rowRef = useRef(null)
   const { isDragging, dragHandlers } = useHorizontalDrag(rowRef)
-  const items = photos.length ? [...photos, ...photos] : []
+  const shouldLoop = photos.length > 3
+  const items = shouldLoop ? [...photos, ...photos] : photos
 
   return (
     <div
@@ -60,16 +62,16 @@ function PhotoMarqueeRow({ photos, label, direction = 'left', duration = 52 }) {
       aria-label={`${label} photo gallery`}
     >
       <div
-        className={`reel-track gap-4 sm:gap-5 ${direction === 'right' ? 'reel-track-right' : 'reel-track-left'}`}
-        style={{ '--reel-duration': `${duration}s` }}
+        className={`reel-track gap-4 sm:gap-5 ${shouldLoop ? (direction === 'right' ? 'reel-track-right' : 'reel-track-left') : ''}`}
+        style={shouldLoop ? { '--reel-duration': `${duration}s` } : undefined}
       >
         {items.map((photo, index) => {
-          const duplicate = index >= photos.length
+          const duplicate = shouldLoop && index >= photos.length
           return (
             <div
               key={`${photo}-${index}`}
-              className="reel-float w-[220px] shrink-0 xs:w-[250px] sm:w-[280px] lg:w-[320px]"
-              style={{ '--float-duration': `${6 + (index % 5)}s`, '--float-delay': `${(index % 7) * -0.7}s` }}
+              className={`${shouldLoop ? 'reel-float' : ''} w-[220px] shrink-0 xs:w-[250px] sm:w-[280px] lg:w-[320px]`}
+              style={shouldLoop ? { '--float-duration': `${6 + (index % 5)}s`, '--float-delay': `${(index % 7) * -0.7}s` } : undefined}
               aria-hidden={duplicate ? 'true' : undefined}
             >
               <div className="group relative aspect-[3/4] overflow-hidden rounded-[1.75rem] bg-[#e8e8ed] shadow-soft ring-1 ring-black/[0.05]">
