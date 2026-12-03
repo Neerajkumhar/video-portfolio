@@ -95,8 +95,13 @@ export default function VideoModal({ video, startTime = 0, onClose }) {
 
   if (!video) return null
 
-  const isLandscape = (video.width || 0) >= (video.height || 1)
-  const aspectRatio = video.width && video.height ? `${video.width} / ${video.height}` : (isLandscape ? '16 / 9' : '9 / 16')
+  const w = video.width || 1080
+  const h = video.height || 1920
+  const isLandscape = w >= h
+  const aspectRatio = `${w} / ${h}`
+  const maxH = 'min(92dvh, 900px)'
+  const maxW = isLandscape ? 'min(92vw, 1200px)' : 'min(92vw, calc(min(92dvh, 900px) * 9 / 16))'
+  const dialogWidth = `min(${maxW}, calc(${maxH} * ${w} / ${h}))`
 
   return (
     <motion.div
@@ -115,8 +120,8 @@ export default function VideoModal({ video, startTime = 0, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label={`Playing ${video.title}`}
-        className={`relative w-auto max-h-[min(92dvh,900px)] ${isLandscape ? 'h-auto max-w-[min(92vw,1200px)]' : 'h-full max-w-[min(92vw,calc(min(92dvh,900px)*9/16))]'}`}
-        style={{ aspectRatio }}
+        className="relative max-h-[min(92dvh,900px)]"
+        style={{ aspectRatio, width: dialogWidth }}
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96 }}
